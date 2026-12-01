@@ -199,6 +199,12 @@
     @media (max-width: 900px) { .radar-card { flex-basis: calc((100% - 12px) / 2); } }
     @media (max-width: 640px) { .radar-card { flex-basis: 86%; } .radar-nav { display: none !important; } }
 
+    /* 피클 코멘트 (latest.json의 comment, 피클이 05:00에 씀) */
+    .section-card.s-pickle { --dot: #C026D3; padding-bottom: 14px; }
+    .pk-list { list-style: none; display: flex; flex-direction: column; gap: 8px; padding: 12px 0 2px; }
+    .pk-item { position: relative; padding: 11px 14px 11px 16px; border-radius: 12px; background: #FDF4FF; border: 1px solid #F5D0FE; font-size: 15px; line-height: 1.6; color: var(--text-main); word-break: keep-all; overflow-wrap: break-word; text-wrap: pretty; }
+    .pk-item::before { content: ""; position: absolute; left: 0; top: 11px; bottom: 11px; width: 3px; border-radius: 0 3px 3px 0; background: #C026D3; }
+
     /* 주간·월간 리포트 카드 (report.json, 리포트 예약 작업이 씀) */
     .section-card.s-report { --dot: #6D28D9; padding-bottom: 16px; }
     .rp-line { font-size: 15px; line-height: 1.6; color: var(--text-main); padding: 12px 0 14px; word-break: keep-all; text-wrap: pretty; }
@@ -626,6 +632,18 @@
       return sec;
     }
 
+    /* ---- 피클 코멘트: 피클이 채팅으로 보내 준 말(월초 체크, 우산 예고 등)을 latest.json의 comment에 남긴다 ----
+       comment는 문자열(줄바꿈으로 여러 줄) 또는 문자열 배열. 비어 있으면 카드를 그리지 않는다. */
+    function pickleCard(c) {
+      var lines = Array.isArray(c) ? c : (typeof c === "string" ? c.split(/\n+/) : []);
+      lines = lines.map(function (x) { return typeof x === "string" ? x.trim() : ""; }).filter(Boolean);
+      if (!lines.length) return null;
+      var s = section("💬 피클 코멘트", lines.length > 1 ? lines.length + "개" : "", "pickle");
+      var ul = el("ul", "pk-list");
+      lines.forEach(function (t) { ul.appendChild(el("li", "pk-item", t)); });
+      s.appendChild(ul); return s;
+    }
+
     /* ---- 주간·월간 리포트 카드 ----
        report.json(같은 저장소)은 리포트 예약 작업이 리포트를 만들 때마다 고친다.
        공개 저장소라 기록 요약 한 줄만 있고, 돈 이야기는 리포트 안에만 있다.
@@ -1016,6 +1034,8 @@
         var ul = el("ul"); errs.slice(0, 8).forEach(function (m) { ul.appendChild(el("li", null, m)); });
         al.appendChild(ul); app.appendChild(al);
       }
+
+      if (d.comment != null) { var pk = pickleCard(d.comment); if (pk) app.appendChild(pk); }
 
       var rpSlot = el("div"); rpSlot.style.display = "contents"; app.appendChild(rpSlot);
       reportsP.then(function (j) {
