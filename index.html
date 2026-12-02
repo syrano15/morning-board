@@ -420,14 +420,14 @@
         '<rect width="800" height="240" filter="url(#grain)"/></svg>';
     }
 
-    /* ---- 추천 외투: 최저 기온 + 아침 바람 기준 (2026-11-27 기준표) ----
-     * 최저 6~12° → 준지 트러커 (11/27: 최저 8° 바람 약함)
-     * 최저 2~5°  → 준지 마원   (조금 더 쌀쌀, 바람 없으면 지낼 만함)
-     * 최저 1° 이하 → 패딩       (수능일 전후 수준)
+    /* ---- 추천 외투: 최저 기온 + 아침 바람 기준 (2026-12-03 기준표) ----
+     * 최저 3~12° → 준지 트러커 (12/02: 최저 3°·최고 14°, 출근 체감 3°까지 OK)
+     * 최저 1~2°  → 준지 마원   (11/28: 최저 1~2°·최고 8°, 아침 체감 0~1°까지 OK)
+     * 최저 0° 이하 → 패딩
      * 바람 4m/s 이상이면 한 단계 따뜻하게 (출근길 바람 값 우선, 없으면 하루 바람) */
     function outerwear(w, min) {
       var LV = ["준지 트러커", "준지 마원", "패딩"];
-      var lv = min >= 6 ? 0 : min >= 2 ? 1 : 2;
+      var lv = min >= 3 ? 0 : min >= 1 ? 1 : 2;
       var am = w.commuteAM && typeof w.commuteAM === "object" ? Number(w.commuteAM.wind) : NaN;
       var wind = !isNaN(am) ? am : Number(w.wind);
       var windy = !isNaN(wind) && wind >= 4 && lv < 2;
